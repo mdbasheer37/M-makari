@@ -28,6 +28,26 @@ class LectureCreate(BaseModel):
     is_published: bool = True
 
 
+import re as _re
+
+_YT_ID = _re.compile(r"(?:v=|youtu\.be/|/embed/|/shorts/)([A-Za-z0-9_-]{11})")
+
+def youtube_thumbnail(url):
+    """YouTube's own thumbnail image for a video URL, or None."""
+    m = _YT_ID.search(url or "")
+    return f"https://img.youtube.com/vi/{m.group(1)}/hqdefault.jpg" if m else None
+
+def thumbnail_for(lec):
+    """Uploaded thumbnail if set, otherwise the first YouTube video's thumbnail."""
+    if lec.thumbnail:
+        return lec.thumbnail
+    for v in (lec.videos or []):
+        t = youtube_thumbnail(v.youtube_url)
+        if t:
+            return t
+    return None
+
+
 def lecture_to_dict(lec):
     return {
         "id": lec.id,
@@ -35,7 +55,7 @@ def lecture_to_dict(lec):
         "title_ha": lec.title_ha,
         "description_en": lec.description_en,
         "description_ha": lec.description_ha,
-        "thumbnail": lec.thumbnail,
+        "thumbnail": thumbnail_for(lec),
         "duration": lec.duration,
         "view_count": lec.view_count or 0,
         "like_count": lec.like_count or 0,
