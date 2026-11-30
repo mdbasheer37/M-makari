@@ -38,7 +38,14 @@ def youtube_thumbnail(url):
     return f"https://img.youtube.com/vi/{m.group(1)}/hqdefault.jpg" if m else None
 
 def thumbnail_for(lec):
-    """Uploaded thumbnail if set, otherwise the first YouTube video's thumbnail."""
+    """Image to show for a lecture.
+    - A YouTube link pasted into the thumbnail field is converted to YouTube's image
+      (a YouTube page link is not an image and shows as blank).
+    - Otherwise an uploaded/image URL is used as-is.
+    - Otherwise the first YouTube video's thumbnail."""
+    yt_from_thumb = youtube_thumbnail(lec.thumbnail)
+    if yt_from_thumb:
+        return yt_from_thumb
     if lec.thumbnail:
         return lec.thumbnail
     for v in (lec.videos or []):
